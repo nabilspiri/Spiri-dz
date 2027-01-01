@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="fr">
 <head>
@@ -24,6 +25,7 @@ button{background:#111;color:white;padding:12px 25px;border:0;border-radius:6px;
 button:disabled{opacity:.5}
 footer{background:#111;color:white;text-align:center;padding:25px}
 .message{padding:12px;color:#b00020}
+.sizes{color:#555;font-size:14px}
 </style>
 </head>
 
@@ -65,24 +67,41 @@ const db = window.supabase.createClient(
   SUPABASE_KEY
 );
 
+function getImage(p) {
+  if (p.image_url) return p.image_url;
+
+  if (Array.isArray(p.images) && p.images.length) {
+    const first = p.images[0];
+    return typeof first === "string" ? first : first.url || "";
+  }
+
+  return "https://placehold.co/500x400?text=SPIRI.DZ";
+}
+
+function getSizes(p) {
+  if (Array.isArray(p.tailles) && p.tailles.length) {
+    return p.tailles;
+  }
+
+  if (p.sizes_stock && typeof p.sizes_stock === "object") {
+    return Object.keys(p.sizes_stock);
+  }
+
+  return [];
+}
+
 async function loadProducts() {
   const container = document.getElementById("products");
 
   try {
     const { data, error } = await db
-      .from("produits")
+      .from("products")
       .select("*");
 
-    if (error) {
-      console.error("Erreur produits:", error);
-      container.innerHTML =
-        "<p class='message'>Erreur Supabase : " +
-        error.message + "</p>";
-      return;
-    }
+    if (error) throw error;
 
     const products = (data || []).filter(
-      p => p.actif !== false
+      p => p.active !== false
     );
 
     container.innerHTML = "";
@@ -98,35 +117,48 @@ async function loadProducts() {
       card.className = "product";
 
       const img = document.createElement("img");
-      img.src = p.image || "https://placehold.co/500x400?text=SPIRI.DZ";
-      img.alt = p.nom || "Basket";
+      img.src = getImage(p);
+      img.alt = p.name || "Basket";
+
+      img.onerror = () => {
+        img.src = "https://placehold.co/500x400?text=SPIRI.DZ";
+      };
 
       const info = document.createElement("div");
       info.className = "info";
 
       const name = document.createElement("h3");
-      name.textContent = p.nom || "Basket";
+      name.textContent = p.name || "Basket";
 
       const description = document.createElement("p");
       description.textContent = p.description || "";
 
       const price = document.createElement("p");
       price.className = "price";
-      price.textContent = (p.prix || 0) + " DA";
+      price.textContent = (p.price ?? p.prix ?? 0) + " DA";
+
+      const sizes = getSizes(p);
+
+      const sizeText = document.createElement("p");
+      sizeText.className = "sizes";
+      sizeText.textContent = sizes.length
+        ? "Tailles : " + sizes.join(" - ")
+        : "Tailles disponibles sur demande";
 
       const btn = document.createElement("button");
       btn.textContent = "Commander";
       btn.onclick = () => commander(p, btn);
 
-      info.append(name, description, price, btn);
+      info.append(name, description, price, sizeText, btn);
       card.append(img, info);
       container.append(card);
     });
 
   } catch (err) {
-    console.error(err);
+    console.error("Erreur produits:", err);
     container.innerHTML =
-      "<p class='message'>Erreur : " + err.message + "</p>";
+      "<p class='message'>Erreur Supabase : " +
+      err.message + "</p>";
   }
 }
 
@@ -144,10 +176,21 @@ async function commander(p, btn) {
     const commune = prompt("Commune:");
     if (!commune) return;
 
-    const taille = prompt("Taille choisie:");
+    const sizes = getSizes(p);
+    const taille = prompt(
+      sizes.length
+        ? "Choisissez une taille : " + sizes.join(", ")
+        : "Taille choisie:"
+    );
+
     if (!taille) return;
 
-    const prix = Number(p.prix);
+    if (sizes.length && !sizes.includes(taille)) {
+      alert("Veuillez choisir une taille disponible.");
+      return;
+    }
+
+    const prix = Number(p.price ?? p.prix ?? 0);
     const quantite = 1;
     const total = prix * quantite;
 
@@ -162,7 +205,7 @@ async function commander(p, btn) {
         "wilaya": wilaya,
         "municipalité": commune,
         "élément": [{
-          produit: p.nom,
+          produit: p.name,
           prix: prix,
           taille: taille,
           quantité: quantite
@@ -172,17 +215,13 @@ async function commander(p, btn) {
         "statut": "Nouveau"
       }]);
 
-    if (error) {
-      console.error("Erreur commande:", error);
-      alert("Erreur commande : " + error.message);
-      return;
-    }
+    if (error) throw error;
 
     alert("Commande enregistrée avec succès !");
 
   } catch (err) {
-    alert("Erreur : " + err.message);
-    console.error(err);
+    console.error("Erreur commande:", err);
+    alert("Erreur commande : " + err.message);
   } finally {
     btn.disabled = false;
     btn.textContent = "Commander";
