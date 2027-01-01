@@ -100,6 +100,27 @@ async function loadProducts() {
 }
 
 loadProducts();
-</script>
+// FORMULAIRE DE COMMANDE
+function commander(p) {
+  const nom = prompt("Nom et prénom:");
+  if (!nom) return;
+
+  const telephone = prompt("Numéro de téléphone:");
+  if (!telephone) return;
+
+  const wilaya = prompt("Wilaya:");
+  if (!wilaya) return;
+
+  const commune = prompt("Commune:");
+  if (!commune) return;
+
+  const taille = prompt("Taille choisie:");
+  if (!taille) return;
+
+  const quantite = 1;
+  const total = Number(p.prix) * quantite;
+
+  alert("Commande préparée. Prochaine étape : enregistrement.");
+}</script>
 </body>
 </html>
