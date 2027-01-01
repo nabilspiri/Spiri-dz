@@ -50,7 +50,7 @@ const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
 async function loadProducts() {
   const container = document.getElementById("products");
-  const {data, error} = await db.from("Produits").select("*");
+    const {data, error} = await db.from("Produits").select("*");
 
   if (status.error) {
     container.innerHTML = "<p>Produits indisponibles pour le moment.</p>";
