@@ -1,9 +1,11 @@
+
 <!DOCTYPE html>
 <html lang="fr">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>SPIRI.DZ - Sport Boutique</title>
+
 <style>
 *{box-sizing:border-box}
 body{margin:0;font-family:Arial,sans-serif;background:#fff;color:#111}
@@ -22,26 +24,34 @@ main{padding:35px 6%}
 footer{background:#111;color:white;text-align:center;padding:25px}
 </style>
 </head>
+
 <body>
 <header>
 <div class="logo">SPIRI.DZ</div>
-<nav><a href="#">Accueil</a><a href="#produits">Produits</a></nav>
+<nav>
+<a href="#">Accueil</a>
+<a href="#produits">Produits</a>
+</nav>
 </header>
+
 <section class="hero">
 <h1>Chaque foulée compte.</h1>
 <p>Découvrez notre collection de chaussures de sport.</p>
 </section>
+
 <main id="produits">
 <h2>Nos produits</h2>
 <div class="products" id="products">
-<p>Bienvenue chez SPIRI.DZ. Nos produits arrivent bientôt.</p>
+<p>Chargement des produits...</p>
 </div>
 </main>
+
 <footer>
 <strong>SPIRI.DZ</strong>
 <p>Livraison disponible dans les 69 wilayas.</p>
 </footer>
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 const SUPABASE_URL = "https://eafcbkrwdssihjsozwrr.supabase.co";
 const SUPABASE_KEY = "sb_publishable_78tUcC7PRY8RgY1UCHMETg_iQt6phPh";
@@ -50,35 +60,41 @@ const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
 async function loadProducts() {
   const container = document.getElementById("products");
-    const {data, error} = await db.from("Produits").select("*");
 
-  if (status.error) {
-    container.innerHTML = "<p>Produits indisponibles pour le moment.</p>";
+  const { data, error } = await db
+    .from("products")
+    .select("*");
+
+  if (error) {
+    console.error(error);
+    container.innerHTML = "<p>Erreur de chargement des produits.</p>";
     return;
   }
 
+  const products = data.filter(p => p.actif !== false && p.active !== false);
+
   container.innerHTML = "";
 
-  status.data.filter(p => p.actif !== false).forEach(p => {
+  products.forEach(p => {
     const card = document.createElement("article");
     card.className = "product";
 
     const img = document.createElement("img");
-   img.src = p.image || "https://placehold.co/500x400?text=SPIRI.DZ";
+    img.src = p.image || p.image_url || "https://placehold.co/500x400?text=SPIRI.DZ";
 
     const info = document.createElement("div");
     info.className = "info";
     info.innerHTML = "<h3></h3><p></p><p class='price'></p>";
 
-info.querySelector("h3").textContent = p.nom || "Basket";
+    info.querySelector("h3").textContent = p.nom || p.name || "Basket";
     info.querySelector("p").textContent = p.description || "";
-info.querySelector(".price").textContent = (p.prix || 0) + " DA";
+    info.querySelector(".price").textContent = (p.prix || p.price || 0) + " DA";
 
     card.append(img, info);
     container.append(card);
   });
 
-  if (!status.data.length) {
+  if (!products.length) {
     container.innerHTML = "<p>Bienvenue chez SPIRI.DZ ! Nos produits arrivent bientôt.</p>";
   }
 }
