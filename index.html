@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>SPIRI.DZ - Sport Boutique</title>
+
 <style>
 *{box-sizing:border-box}
 body{margin:0;font-family:Arial,sans-serif;background:#fff;color:#111}
@@ -20,10 +21,14 @@ main{padding:35px 6%}
 .info{padding:15px}
 .price{font-size:20px;font-weight:bold}
 button{background:#111;color:white;padding:12px 25px;border:0;border-radius:6px;cursor:pointer}
+button:disabled{opacity:.5}
 footer{background:#111;color:white;text-align:center;padding:25px}
+.message{padding:12px;color:#b00020}
 </style>
 </head>
+
 <body>
+
 <header>
 <div class="logo">SPIRI.DZ</div>
 <nav>
@@ -31,99 +36,161 @@ footer{background:#111;color:white;text-align:center;padding:25px}
 <a href="#produits">Produits</a>
 </nav>
 </header>
+
 <section class="hero">
 <h1>Chaque foulée compte.</h1>
 <p>Découvrez notre collection de chaussures de sport.</p>
 </section>
+
 <main id="produits">
 <h2>Nos produits</h2>
 <div class="products" id="products">
 <p>Chargement des produits...</p>
 </div>
 </main>
+
 <footer>
 <strong>SPIRI.DZ</strong>
 <p>Livraison disponible dans les 69 wilayas.</p>
 </footer>
+
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
 <script>
 const SUPABASE_URL = "https://eafcbkrwdssihjsozwrr.supabase.co";
 const SUPABASE_KEY = "sb_publishable_78tUcC7PRY8RgY1UCHMETg_iQt6phPh";
-const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+const db = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_KEY
+);
+
 async function loadProducts() {
   const container = document.getElementById("products");
-  const { data, error } = await db
-    .from("produits")
-    .select("*");
-  if (error) {
-    console.error(error);
-    container.innerHTML = "<p>Erreur de chargement des produits.</p>";
-    return;
-  }
-  const products = data.filter(p => p.actif !== false);
-  container.innerHTML = "";
-  products.forEach(p => {
-    const card = document.createElement("article");
-    card.className = "product";
-    const img = document.createElement("img");
-    img.src = p.image || "https://placehold.co/500x400?text=SPIRI.DZ";
-    const info = document.createElement("div");
-    info.className = "info";
-    const name = document.createElement("h3");
-    name.textContent = p.nom || "Basket";
-    const description = document.createElement("p");
-    description.textContent = p.description || "";
-    const price = document.createElement("p");
-    price.className = "price";
-    price.textContent = (p.prix || 0) + " DA";
-    const btn = document.createElement("button");
-    btn.textContent = "Commander";
-    btn.onclick = () => commander(p);
-    info.append(name, description, price, btn);
-    card.append(img, info);
-    container.append(card);
-  });
-  if (!products.length) {
-    container.innerHTML = "<p>Bienvenue chez SPIRI.DZ ! Nos produits arrivent bientôt.</p>";
+
+  try {
+    const { data, error } = await db
+      .from("produits")
+      .select("*");
+
+    if (error) {
+      console.error("Erreur produits:", error);
+      container.innerHTML =
+        "<p class='message'>Erreur Supabase : " +
+        error.message + "</p>";
+      return;
+    }
+
+    const products = (data || []).filter(
+      p => p.actif !== false
+    );
+
+    container.innerHTML = "";
+
+    if (products.length === 0) {
+      container.innerHTML =
+        "<p>Bienvenue chez SPIRI.DZ ! Nos produits arrivent bientôt.</p>";
+      return;
+    }
+
+    products.forEach(p => {
+      const card = document.createElement("article");
+      card.className = "product";
+
+      const img = document.createElement("img");
+      img.src = p.image || "https://placehold.co/500x400?text=SPIRI.DZ";
+      img.alt = p.nom || "Basket";
+
+      const info = document.createElement("div");
+      info.className = "info";
+
+      const name = document.createElement("h3");
+      name.textContent = p.nom || "Basket";
+
+      const description = document.createElement("p");
+      description.textContent = p.description || "";
+
+      const price = document.createElement("p");
+      price.className = "price";
+      price.textContent = (p.prix || 0) + " DA";
+
+      const btn = document.createElement("button");
+      btn.textContent = "Commander";
+      btn.onclick = () => commander(p, btn);
+
+      info.append(name, description, price, btn);
+      card.append(img, info);
+      container.append(card);
+    });
+
+  } catch (err) {
+    console.error(err);
+    container.innerHTML =
+      "<p class='message'>Erreur : " + err.message + "</p>";
   }
 }
-async function commander(p) {
-  const nom = prompt("Nom et prénom:");
-  if (!nom) return;
-  const telephone = prompt("Numéro de téléphone:");
-  if (!telephone) return;
-  const wilaya = prompt("Wilaya:");
-  if (!wilaya) return;
-  const commune = prompt("Commune:");
-  if (!commune) return;
-  const taille = prompt("Taille choisie:");
-  if (!taille) return;
-  const prix = Number(p.prix);
-  const quantite = 1;
-  const total = prix * quantite;
-  const { error } = await db.from("commandes").insert([{
-    "nom de client": nom,
-    "telephone": telephone,
-    "wilaya": wilaya,
-    "municipalité": commune,
-    "élément": [{
-      produit: p.nom,
-      prix: prix,
-      taille: taille,
-      quantité: quantite
-    }],
-    "sous total": total,
-    "total": total,
-    "statut": "Nouveau"
-  }]);
-  if (error) {
-    alert("Erreur: " + error.message);
-    console.error(error);
-  } else {
+
+async function commander(p, btn) {
+  try {
+    const nom = prompt("Nom et prénom:");
+    if (!nom) return;
+
+    const telephone = prompt("Numéro de téléphone:");
+    if (!telephone) return;
+
+    const wilaya = prompt("Wilaya:");
+    if (!wilaya) return;
+
+    const commune = prompt("Commune:");
+    if (!commune) return;
+
+    const taille = prompt("Taille choisie:");
+    if (!taille) return;
+
+    const prix = Number(p.prix);
+    const quantite = 1;
+    const total = prix * quantite;
+
+    btn.disabled = true;
+    btn.textContent = "Enregistrement...";
+
+    const { error } = await db
+      .from("commandes")
+      .insert([{
+        "nom de client": nom,
+        "telephone": telephone,
+        "wilaya": wilaya,
+        "municipalité": commune,
+        "élément": [{
+          produit: p.nom,
+          prix: prix,
+          taille: taille,
+          quantité: quantite
+        }],
+        "sous total": total,
+        "total": total,
+        "statut": "Nouveau"
+      }]);
+
+    if (error) {
+      console.error("Erreur commande:", error);
+      alert("Erreur commande : " + error.message);
+      return;
+    }
+
     alert("Commande enregistrée avec succès !");
+
+  } catch (err) {
+    alert("Erreur : " + err.message);
+    console.error(err);
+  } finally {
+    btn.disabled = false;
+    btn.textContent = "Commander";
   }
 }
+
 loadProducts();
 </script>
+
 </body>
 </html>
