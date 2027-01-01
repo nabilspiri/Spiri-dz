@@ -105,7 +105,7 @@ info.appendChild(btn);card.append(img, info);
 
 loadProducts();
 // FORMULAIRE DE COMMANDE
-function commander(p) {
+async function commander(p) {
   const nom = prompt("Nom et prénom:");
   if (!nom) return;
 
@@ -124,7 +124,27 @@ function commander(p) {
   const quantite = 1;
   const total = Number(p.prix) * quantite;
 
-  alert("Commande préparée. Prochaine étape : enregistrement.");
+  const { error } = await supabase.from("commandes").insert([{
+  "nom de client": nom,
+  telephone: telephone,
+  wilaya: wilaya,
+  municipalité: commune,
+  élément: [{
+    produit: p.nom,
+    prix: Number(p.prix),
+    taille: taille,
+    quantité: quantite
+  }],
+  "sous total": total,
+  total: total,
+  statut: "Nouveau"
+}]);
+
+if (error) {
+  alert("Erreur: " + error.message);
+} else {
+  alert("Commande enregistrée avec succès !");
+}
 }</script>
 </body>
 </html>
