@@ -90,7 +90,11 @@ async function loadProducts() {
     info.querySelector("p").textContent = p.description || "";
     info.querySelector(".price").textContent = (p.prix || p.price || 0) + " DA";
 
-    card.append(img, info);
+    const btn = document.createElement("button");
+btn.textContent = "Commander";
+btn.onclick = () => commander(p);
+btn.style.cssText = "background:#111;color:white;padding:12px 25px;border:0;border-radius:6px;cursor:pointer;";
+info.appendChild(btn);card.append(img, info);
     container.append(card);
   });
 
