@@ -41,5 +41,49 @@ footer{background:#111;color:white;text-align:center;padding:25px}
 <strong>SPIRI.DZ</strong>
 <p>Livraison disponible dans les 69 wilayas.</p>
 </footer>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+const SUPABASE_URL = "https://eafcbkrwdssihjsozwrr.supabase.co";
+const SUPABASE_KEY = "sb_publishable_78tUcC7PRY8RgY1UCHMETg_iQt6phPh";
+
+const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+async function loadProducts() {
+  const container = document.getElementById("products");
+  const status = await db.from("products").select("*");
+
+  if (status.error) {
+    container.innerHTML = "<p>Produits indisponibles pour le moment.</p>";
+    return;
+  }
+
+  container.innerHTML = "";
+
+  status.data.filter(p => p.active !== false).forEach(p => {
+    const card = document.createElement("article");
+    card.className = "product";
+
+    const img = document.createElement("img");
+    img.src = p.image_url || "https://placehold.co/500x400?text=SPIRI.DZ";
+
+    const info = document.createElement("div");
+    info.className = "info";
+    info.innerHTML = "<h3></h3><p></p><p class='price'></p>";
+
+    info.querySelector("h3").textContent = p.name || "Basket";
+    info.querySelector("p").textContent = p.description || "";
+    info.querySelector(".price").textContent = (p.price || 0) + " DA";
+
+    card.append(img, info);
+    container.append(card);
+  });
+
+  if (!status.data.length) {
+    container.innerHTML = "<p>Bienvenue chez SPIRI.DZ ! Nos produits arrivent bientôt.</p>";
+  }
+}
+
+loadProducts();
+</script>
 </body>
 </html>
