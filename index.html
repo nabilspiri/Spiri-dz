@@ -4,232 +4,312 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>SPIRI.DZ - Sport Boutique</title>
-
+<title>SPIRI.DZ | Sport Boutique</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 *{box-sizing:border-box}
-body{margin:0;font-family:Arial,sans-serif;background:#fff;color:#111}
-header{padding:20px 6%;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #eee}
-.logo{font-size:27px;font-weight:900}
-nav a{color:#111;text-decoration:none;margin-left:15px}
-.hero{background:#111;color:white;text-align:center;padding:65px 15px}
-.hero h1{font-size:38px;margin:0 0 12px}
-.hero p{color:#ddd}
-main{padding:35px 6%}
-.products{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:20px}
-.product{border:1px solid #eee;border-radius:12px;overflow:hidden}
-.product img{width:100%;height:240px;object-fit:cover;background:#f5f5f5}
+body{margin:0;font-family:Arial,sans-serif;color:#111;background:#fff}
+button,input,select,textarea{font:inherit}
+header{height:75px;padding:0 6%;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #eee;position:sticky;top:0;background:white;z-index:5}
+.logo{font-size:27px;font-weight:900;letter-spacing:2px}
+.logo span{font-weight:300}
+nav{display:flex;gap:25px}
+nav a{color:#111;text-decoration:none;font-size:13px}
+button{cursor:pointer}
+.btn{background:#111;color:white;border:0;padding:14px 22px;font-size:12px}
+.promo{background:#111;color:white;text-align:center;padding:10px;font-size:12px}
+.hero{margin:22px auto;width:90%;min-height:350px;background:#f3f3f3;display:grid;place-items:center;text-align:center;padding:35px 15px}
+.hero h1{font-size:clamp(40px,7vw,72px);line-height:1;margin:0 0 18px;letter-spacing:-2px}
+.hero p{color:#666;margin-bottom:25px}
+main{width:90%;margin:65px auto}
+.heading{display:flex;justify-content:space-between;align-items:center;margin-bottom:25px}
+.heading h2{font-size:28px;margin:0}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:18px}
+.product{border:1px solid #eee}
+.photo{height:250px;background:#f5f5f5;display:grid;place-items:center;overflow:hidden}
+.photo img{width:100%;height:100%;object-fit:cover}
 .info{padding:15px}
-.price{font-size:20px;font-weight:bold}
-button{background:#111;color:white;padding:12px 25px;border:0;border-radius:6px;cursor:pointer}
-button:disabled{opacity:.5}
-footer{background:#111;color:white;text-align:center;padding:25px}
-.message{padding:12px;color:#b00020}
-.sizes{color:#555;font-size:14px}
+.name{font-weight:bold;font-size:14px}
+.price{font-weight:bold;margin-top:10px}
+.sizes{color:#777;font-size:12px;margin-top:8px}
+.buy{width:100%;margin-top:14px;background:#111;color:white;border:0;padding:13px;font-size:12px}
+.empty{grid-column:1/-1;text-align:center;padding:40px;border:1px dashed #ccc;color:#777}
+.about{background:#f6f6f6;text-align:center;padding:40px;line-height:1.7}
+footer{background:#111;color:white;padding:35px 6%;display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;font-size:13px}
+.overlay{display:none;position:fixed;inset:0;background:#0008;z-index:20}
+.overlay.show{display:block}
+.drawer{position:absolute;right:0;top:0;width:min(480px,100%);height:100%;overflow:auto;background:white;padding:24px}
+.drawerhead{display:flex;justify-content:space-between;border-bottom:1px solid #eee;padding-bottom:15px}
+.close{border:0;background:none;font-size:25px}
+.field{margin:15px 0}
+.field label{display:block;font-size:12px;font-weight:bold;margin-bottom:7px}
+.field input,.field select,.field textarea{width:100%;padding:12px;border:1px solid #ddd;background:white}
+.field textarea{min-height:65px}
+.size-list{display:flex;gap:8px;flex-wrap:wrap}
+.size-list button{padding:10px 14px;background:white;border:1px solid #ccc}
+.size-list button.active{background:#111;color:white}
+.qty{display:flex;align-items:center;gap:15px;margin-top:15px}
+.qty button{width:32px;height:32px;background:white;border:1px solid #ddd}
+.line{display:flex;justify-content:space-between;border-bottom:1px solid #eee;padding:13px 0;font-size:13px}
+.total{display:flex;justify-content:space-between;font-weight:bold;padding:18px 0}
+.note{font-size:12px;color:#777;line-height:1.6}
+@media(max-width:850px){.grid{grid-template-columns:repeat(2,1fr)}nav{display:none}}
+@media(max-width:480px){header{padding:0 4%;height:65px}.logo{font-size:23px}.hero{width:94%;min-height:300px}.grid{gap:10px}.photo{height:180px}main{width:94%;margin:42px auto}}
 </style>
 </head>
-
 <body>
 
+<div class="promo">LIVRAISON DISPONIBLE EN ALGÉRIE — COMMANDEZ EN TOUTE SIMPLICITÉ</div>
+
 <header>
-<div class="logo">SPIRI.DZ</div>
+<div class="logo">SPIRI<span>.DZ</span></div>
 <nav>
-<a href="#">Accueil</a>
-<a href="#produits">Produits</a>
+<a href="#">ACCUEIL</a>
+<a href="#collection">COLLECTION</a>
+<a href="#about">À PROPOS</a>
 </nav>
+<button class="btn" onclick="openCart()">PANIER (<span id="count">0</span>)</button>
 </header>
 
 <section class="hero">
-<h1>Chaque foulée compte.</h1>
+<div>
+<h1>Chaque foulée<br>compte.</h1>
 <p>Découvrez notre collection de chaussures de sport.</p>
+<a href="#collection"><button class="btn">DÉCOUVRIR</button></a>
+</div>
 </section>
 
-<main id="produits">
-<h2>Nos produits</h2>
-<div class="products" id="products">
-<p>Chargement des produits...</p>
+<main id="collection">
+<div class="heading">
+<div><h2>Nos produits</h2><p style="color:#888;font-size:13px">Découvrez notre collection</p></div>
+<span id="number" style="font-size:12px;color:#888"></span>
+</div>
+<div class="grid" id="products">
+<div class="empty">Chargement des produits...</div>
 </div>
 </main>
 
+<main id="about" class="about">
+<h2>SPIRI SPORT BOUTIQUE</h2>
+<p>Le style et le confort à chaque pas. Choisissez votre modèle et votre pointure. Commandez facilement et notre équipe vous contactera pour confirmer votre commande.</p>
+</main>
+
 <footer>
-<strong>SPIRI.DZ</strong>
-<p>Livraison disponible dans les 69 wilayas.</p>
+<div><b>SPIRI.DZ</b><p>Chaque foulée compte.</p></div>
+<div>Instagram : @spiri.dz</div>
+<div>© SPIRI.DZ</div>
 </footer>
 
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<div class="overlay" id="productBox">
+<div class="drawer">
+<div class="drawerhead"><b id="productTitle">Produit</b><button class="close" onclick="closeBox('productBox')">×</button></div>
+<div id="productDetails"></div>
+<div class="field"><label>CHOISIR LA POINTURE</label><div class="size-list" id="sizeList"></div></div>
+<div class="qty">
+<button onclick="changeQty(-1)">−</button>
+<span id="quantity">1</span>
+<button onclick="changeQty(1)">+</button>
+</div>
+<button class="btn" style="width:100%;margin-top:20px" onclick="addCart()">AJOUTER AU PANIER</button>
+</div>
+</div>
+
+<div class="overlay" id="cartBox">
+<div class="drawer">
+<div class="drawerhead"><b>Votre commande</b><button class="close" onclick="closeBox('cartBox')">×</button></div>
+<div id="cartItems"></div>
+<div class="total"><span>Sous-total</span><span id="subtotal">0 DA</span></div>
+<p class="note">Les frais de livraison seront confirmés selon votre wilaya et votre mode de livraison.</p>
+
+<form id="orderForm">
+<div class="field"><label>Nom et prénom *</label><input name="nom_client" required></div>
+<div class="field"><label>Téléphone *</label><input name="telephone" type="tel" required></div>
+<div class="field"><label>Wilaya *</label><input name="wilaya" required></div>
+<div class="field"><label>Commune *</label><input name="municipalite" required></div>
+<div class="field"><label>Type de livraison *</label>
+<select name="type_livraison" required>
+<option value="">Choisir</option>
+<option value="À domicile">À domicile</option>
+<option value="Stop Desk">Stop Desk</option>
+</select></div>
+<div class="field"><label>Remarques</label><textarea name="notes"></textarea></div>
+<button class="btn" style="width:100%" type="submit">CONFIRMER MA COMMANDE</button>
+<p class="note" id="message">Votre commande sera confirmée par téléphone.</p>
+</form>
+</div>
+</div>
 
 <script>
-const SUPABASE_URL = "https://eafcbkrwdssihjsozwrr.supabase.co";
-const SUPABASE_KEY = "sb_publishable_78tUcC7PRY8RgY1UCHMETg_iQt6phPh";
+const SUPABASE_URL="https://eafcbkrwdssihjsozwrr.supabase.co";
+const SUPABASE_KEY="sb_publishable_78tUcC7PRY8RgY1UCHMETg_iQt6phPh";
 
-const db = window.supabase.createClient(
-  SUPABASE_URL,
-  SUPABASE_KEY
-);
+const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 
-function getImage(p) {
-  if (p.image_url) return p.image_url;
+let products=[];
+let cart=[];
+let current=null;
+let selectedSize="";
+let qty=1;
 
-  if (Array.isArray(p.images) && p.images.length) {
-    const first = p.images[0];
-    return typeof first === "string" ? first : first.url || "";
-  }
-
-  return "https://placehold.co/500x400?text=SPIRI.DZ";
+function price(n){
+ return new Intl.NumberFormat("fr-FR").format(Number(n)||0)+" DA";
 }
 
-function getSizes(p) {
-  if (Array.isArray(p.tailles) && p.tailles.length) {
-    return p.tailles;
-  }
-
-  if (p.sizes_stock && typeof p.sizes_stock === "object") {
-    return Object.keys(p.sizes_stock);
-  }
-
-  return [];
+function imageOf(p){
+ let v=p.image_url||p.image||"";
+ if(!v&&Array.isArray(p.images))v=p.images[0]||"";
+ if(!v&&typeof p.images==="string"){
+  try{let x=JSON.parse(p.images);v=Array.isArray(x)?x[0]:x}catch{}
+ }
+ return v;
 }
 
-async function loadProducts() {
-  const container = document.getElementById("products");
-
-  try {
-    const { data, error } = await db
-      .from("products")
-      .select("*");
-
-    if (error) throw error;
-
-    const products = (data || []).filter(
-      p => p.active !== false
-    );
-
-    container.innerHTML = "";
-
-    if (products.length === 0) {
-      container.innerHTML =
-        "<p>Bienvenue chez SPIRI.DZ ! Nos produits arrivent bientôt.</p>";
-      return;
-    }
-
-    products.forEach(p => {
-      const card = document.createElement("article");
-      card.className = "product";
-
-      const img = document.createElement("img");
-      img.src = getImage(p);
-      img.alt = p.name || "Basket";
-
-      img.onerror = () => {
-        img.src = "https://placehold.co/500x400?text=SPIRI.DZ";
-      };
-
-      const info = document.createElement("div");
-      info.className = "info";
-
-      const name = document.createElement("h3");
-      name.textContent = p.name || "Basket";
-
-      const description = document.createElement("p");
-      description.textContent = p.description || "";
-
-      const price = document.createElement("p");
-      price.className = "price";
-      price.textContent = (p.price ?? p.prix ?? 0) + " DA";
-
-      const sizes = getSizes(p);
-
-      const sizeText = document.createElement("p");
-      sizeText.className = "sizes";
-      sizeText.textContent = sizes.length
-        ? "Tailles : " + sizes.join(" - ")
-        : "Tailles disponibles sur demande";
-
-      const btn = document.createElement("button");
-      btn.textContent = "Commander";
-      btn.onclick = () => commander(p, btn);
-
-      info.append(name, description, price, sizeText, btn);
-      card.append(img, info);
-      container.append(card);
-    });
-
-  } catch (err) {
-    console.error("Erreur produits:", err);
-    container.innerHTML =
-      "<p class='message'>Erreur Supabase : " +
-      err.message + "</p>";
-  }
+function sizesOf(p){
+ let v=p.tailles||p.taille||p.sizes_stock||p.tailles_stock||[];
+ if(typeof v==="string"){
+  try{v=JSON.parse(v)}catch{v=v.split(/[,\s]+/)}
+ }
+ if(Array.isArray(v))return v.map(x=>String(x)).filter(Boolean);
+ if(v&&typeof v==="object")return Object.keys(v);
+ return [];
 }
 
-async function commander(p, btn) {
-  try {
-    const nom = prompt("Nom et prénom:");
-    if (!nom) return;
-
-    const telephone = prompt("Numéro de téléphone:");
-    if (!telephone) return;
-
-    const wilaya = prompt("Wilaya:");
-    if (!wilaya) return;
-
-    const commune = prompt("Commune:");
-    if (!commune) return;
-
-    const sizes = getSizes(p);
-    const taille = prompt(
-      sizes.length
-        ? "Choisissez une taille : " + sizes.join(", ")
-        : "Taille choisie:"
-    );
-
-    if (!taille) return;
-
-    if (sizes.length && !sizes.includes(taille)) {
-      alert("Veuillez choisir une taille disponible.");
-      return;
-    }
-
-    const prix = Number(p.price ?? p.prix ?? 0);
-    const quantite = 1;
-    const total = prix * quantite;
-
-    btn.disabled = true;
-    btn.textContent = "Enregistrement...";
-
-    const { error } = await db
-      .from("commandes")
-      .insert([{
-        "nom de client": nom,
-        "telephone": telephone,
-        "wilaya": wilaya,
-        "municipalité": commune,
-        "élément": [{
-          produit: p.name,
-          prix: prix,
-          taille: taille,
-          quantité: quantite
-        }],
-        "sous total": total,
-        "total": total,
-        "statut": "Nouveau"
-      }]);
-
-    if (error) throw error;
-
-    alert("Commande enregistrée avec succès !");
-
-  } catch (err) {
-    console.error("Erreur commande:", err);
-    alert("Erreur commande : " + err.message);
-  } finally {
-    btn.disabled = false;
-    btn.textContent = "Commander";
+async function loadProducts(){
+ const host=document.getElementById("products");
+ try{
+  const {data,error}=await db.from("produits")
+   .select("*")
+   .eq("actif",true)
+   .order("created_at",{ascending:false});
+  if(error)throw error;
+  products=data||[];
+  document.getElementById("number").textContent=products.length+" produit(s)";
+  if(!products.length){
+   host.innerHTML='<div class="empty">Aucun produit disponible pour le moment.</div>';
+   return;
   }
+  host.innerHTML=products.map((p,i)=>{
+   const img=imageOf(p);
+   return `<article class="product">
+   <div class="photo">${img?`<img src="${safe(img)}" alt="">`:"SPIRI.DZ"}</div>
+   <div class="info">
+   <div class="name">${safe(p.nom||"Chaussures de sport")}</div>
+   <div class="price">${price(p.prix)}</div>
+   <div class="sizes">${sizesOf(p).join(" · ")}</div>
+   <button class="buy" onclick="openProduct(${i})">CHOISIR CE MODÈLE</button>
+   </div></article>`;
+  }).join("");
+ }catch(e){
+  host.innerHTML='<div class="empty">Erreur de chargement : '+safe(e.message)+'</div>';
+ }
 }
+
+function safe(v){
+ return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
+
+function openProduct(i){
+ current=products[i];
+ selectedSize="";
+ qty=1;
+ document.getElementById("productTitle").textContent=current.nom;
+ let img=imageOf(current);
+ document.getElementById("productDetails").innerHTML=
+ (img?`<div class="photo" style="margin:15px 0"><img src="${safe(img)}"></div>`:"")+
+ `<p>${safe(current.description||"")}</p><b>${price(current.prix)}</b>`;
+ const sizes=sizesOf(current);
+ document.getElementById("sizeList").innerHTML=sizes.length?
+ sizes.map(s=>`<button onclick="chooseSize('${safe(s)}',this)">${safe(s)}</button>`).join(""):"<span>Pointure à confirmer</span>";
+ document.getElementById("quantity").textContent=qty;
+ document.getElementById("productBox").classList.add("show");
+}
+
+function chooseSize(s,b){
+ selectedSize=s;
+ document.querySelectorAll("#sizeList button").forEach(x=>x.classList.remove("active"));
+ b.classList.add("active");
+}
+
+function changeQty(n){
+ qty=Math.max(1,Math.min(10,qty+n));
+ document.getElementById("quantity").textContent=qty;
+}
+
+function addCart(){
+ if(!current)return;
+ if(sizesOf(current).length&&!selectedSize){
+  alert("Veuillez choisir votre pointure.");
+  return;
+ }
+ const key=current.id+"_"+selectedSize;
+ let old=cart.find(x=>x.key===key);
+ if(old)old.qty+=qty;
+ else cart.push({
+  key,id:current.id,nom:current.nom,
+  prix:Number(current.prix),taille:selectedSize,qty
+ });
+ updateCart();
+ closeBox("productBox");
+ openCart();
+}
+
+function updateCart(){
+ document.getElementById("count").textContent=cart.reduce((a,x)=>a+x.qty,0);
+ let total=cart.reduce((a,x)=>a+x.prix*x.qty,0);
+ document.getElementById("subtotal").textContent=price(total);
+ document.getElementById("cartItems").innerHTML=cart.length?
+ cart.map(x=>`<div class="line"><span>${safe(x.nom)} ${x.taille?"— "+safe(x.taille):""} × ${x.qty}</span><b>${price(x.prix*x.qty)}</b></div>`).join("")
+ :'<div class="empty">Votre panier est vide.</div>';
+}
+
+function openCart(){
+ updateCart();
+ document.getElementById("cartBox").classList.add("show");
+}
+
+function closeBox(id){
+ document.getElementById(id).classList.remove("show");
+}
+
+document.getElementById("orderForm").addEventListener("submit",async function(e){
+ e.preventDefault();
+ if(!cart.length){alert("Votre panier est vide.");return;}
+ const form=new FormData(this);
+ const total=cart.reduce((a,x)=>a+x.prix*x.qty,0);
+ const order={
+  nom_client:form.get("nom_client"),
+  telephone:form.get("telephone"),
+  wilaya:form.get("wilaya"),
+  municipalite:form.get("municipalite"),
+  type_livraison:form.get("type_livraison"),
+  frais_livraison:0,
+  sous_total:total,
+  total:total,
+  elements:cart.map(x=>({
+   produit_id:x.id,
+   nom:x.nom,
+   pointure:x.taille,
+   prix:x.prix,
+   quantite:x.qty
+  })),
+  notes:form.get("notes"),
+  statut:"Créé"
+ };
+ const msg=document.getElementById("message");
+ msg.textContent="Envoi de votre commande...";
+ try{
+  const {error}=await db.from("commandes").insert(order);
+  if(error)throw error;
+  msg.textContent="Merci ! Votre commande a été envoyée. Nous vous contacterons pour confirmation.";
+  cart=[];
+  updateCart();
+  this.reset();
+ }catch(err){
+  msg.textContent="Erreur : "+err.message;
+ }
+});
 
 loadProducts();
 </script>
-
 </body>
 </html>
